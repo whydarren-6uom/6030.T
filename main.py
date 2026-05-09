@@ -22,7 +22,7 @@ def send_to_discord(price, ticker):
 
     # Format the message for Discord
     message = {
-        "content": f"📈 **Stock Update:** {ticker} is currently trading at **¥{price}**"
+        "content": f"**❗️Nakamura Update❗️:** 📉 {ticker} is currently trading at **¥{price}**"
     }
 
     # Send the HTTP POST request to the webhook
@@ -35,6 +35,6 @@ def send_to_discord(price, ticker):
 
 
 if __name__ == "__main__":
-    ticker = "7203.T"  # Change this to your 4-digit code + .T
+    ticker = "6030.T"  # Change this to your 4-digit code + .T
     price = get_stock_price(ticker)
     send_to_discord(price, ticker)
