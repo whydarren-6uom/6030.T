@@ -9,6 +9,8 @@ on:
         - cron: "0 0-2 * * 1-5"
         # Afternoon session 13:00-15:00 JST  ->  04:00-06:00 UTC
         - cron: "0 4-6 * * 1-5"
+        # Monthly repository activity prevents the public-repo inactivity cutoff.
+        - cron: "17 3 1 * *"
 
 jobs:
     run-stock-bot:
@@ -32,3 +34,26 @@ jobs:
               env:
                   DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
               run: python main.py
+
+    keep-schedule-alive:
+        if: github.event.schedule == '17 3 1 * *'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v6
+
+            - name: Update monthly heartbeat
+              run: |
+                  mkdir -p maintenance
+                  date -u +%Y-%m-%d > maintenance/heartbeat.txt
+
+            - name: Commit heartbeat
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add maintenance/heartbeat.txt
+                  git commit -m "chore: monthly workflow heartbeat"
+                  git push
